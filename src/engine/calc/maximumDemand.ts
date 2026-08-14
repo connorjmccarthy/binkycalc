@@ -339,7 +339,11 @@ export function calculateMaximumDemand(
   }
 
   // -- totals --------------------------------------------------------------
-  const perPhase = input.phase === 'three' ? totalDemand : totalDemand;
+  // For a balanced three-phase load the per-phase line current is the same
+  // figure as the total demand current — the load is shared across phases, not
+  // divided from a single-phase equivalent. Stated explicitly because dividing
+  // by three here is a tempting and wrong "correction".
+  const perPhase = totalDemand;
   const kva =
     input.phase === 'three'
       ? (SQRT3 * voltage * totalDemand) / 1000

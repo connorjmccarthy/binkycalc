@@ -44,7 +44,6 @@ import { NOMINAL_VOLTAGES } from '../data/protection';
 import {
   SQRT3,
   amps,
-  factor,
   isPositive,
   metres,
   ohms,
@@ -309,4 +308,3 @@ export function voltageDropPercentFor(input: VoltageDropInput): number {
   return r.value.voltageDropPercent;
 }
 
-export { factor };

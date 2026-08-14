@@ -4,7 +4,7 @@
  * schedule can never quietly drift out of compliance after an edit.
  */
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -40,24 +40,31 @@ export function JobDetailScreen({ route, navigation }: RootStackScreenProps<'Job
 
   useFocusEffect(load);
 
-  const summary = checkSchedule(
-    circuits.map((c) => ({
-      name: c.name,
-      loadAmps: c.loadAmps,
-      phase: c.phase,
-      voltage: c.voltage,
-      cableSizeMm2: c.cableSizeMm2,
-      material: c.material,
-      insulation: c.insulation,
-      method: c.method,
-      lengthM: c.lengthM,
-      lengthBasis: c.lengthBasis,
-      ambientC: c.ambientC,
-      circuitsInGroup: c.circuitsInGroup,
-      breakerAmps: c.breakerAmps,
-      rcdMa: c.rcdMa,
-      earthSizeMm2: c.earthSizeMm2,
-    })),
+  // Re-checked whenever the circuits change rather than stored, so a schedule
+  // cannot drift out of compliance after an edit. Memoised because a failing
+  // row triggers a full size-ladder search.
+  const summary = useMemo(
+    () =>
+      checkSchedule(
+        circuits.map((c) => ({
+          name: c.name,
+          loadAmps: c.loadAmps,
+          phase: c.phase,
+          voltage: c.voltage,
+          cableSizeMm2: c.cableSizeMm2,
+          material: c.material,
+          insulation: c.insulation,
+          method: c.method,
+          lengthM: c.lengthM,
+          lengthBasis: c.lengthBasis,
+          ambientC: c.ambientC,
+          circuitsInGroup: c.circuitsInGroup,
+          breakerAmps: c.breakerAmps,
+          rcdMa: c.rcdMa,
+          earthSizeMm2: c.earthSizeMm2,
+        })),
+      ),
+    [circuits],
   );
 
   const allWarnings = summary.results.flatMap((r) => r.warnings.filter((w) => w.severity === 'fail'));
