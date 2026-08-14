@@ -116,6 +116,39 @@ Two things are already configured so you do not hit them on every upload:
 
 Internal TestFlight builds expire after 90 days. Rebuild and resubmit to refresh.
 
+### If your Apple account already has other apps
+
+Most iOS credentials are per-app and cannot collide with an existing app:
+
+| Thing | Scope | Risk to an existing app |
+| --- | --- | --- |
+| Bundle ID `au.binkycalc.app` | this app only | none |
+| Provisioning profile | one bundle ID | none |
+| App Store Connect app record | this app only | none |
+| App Store Connect API key | **whole account** | none to create, but see below |
+| **Apple Distribution certificate** | **whole team** | **this is the one to watch** |
+
+**The distribution certificate is shared by every app on the team, and Apple
+allows only two.** If you already have one and EAS offers to revoke it to make
+room, answer **No**. Revoking invalidates signing for every app using that
+certificate — builds already on the App Store keep working, but nothing new can
+be submitted until you re-issue and re-sign.
+
+The right answer is to let EAS **reuse the existing certificate**. One
+certificate legitimately signs any number of apps; that is what it is for. EAS
+offers this when it finds one in the account.
+
+The App Store Connect API key is account-wide rather than app-scoped, so the key
+generated for BinkyCalc can also manage your other apps. Creating it is additive
+and disturbs nothing, but bear the scope in mind before sharing access to the
+Expo organisation.
+
+To see exactly what is associated with this app:
+
+```bash
+eas credentials          # choose iOS
+```
+
 ### Ad-hoc, if you want to skip TestFlight
 
 For a handful of known devices with no review step at all:
