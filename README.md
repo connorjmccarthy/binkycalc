@@ -27,9 +27,27 @@ npm install
 npm start          # then press i / a, or scan the QR with Expo Go
 npm run ios
 npm run android
-npm test           # 275 unit tests
+npm test           # 289 unit tests
 npm run typecheck
 ```
+
+## Getting it on a phone, offline
+
+The app makes no network calls at all — the tables and reference index compile
+into the bundle, jobs live in on-device storage. Once installed it works in
+flight mode.
+
+Note that **Expo Go is not offline**: it pulls the bundle from your dev server
+each launch. For real on-site use you need an installed build. On Android that
+is a single command and no paid account:
+
+```bash
+eas build --platform android --profile preview   # produces an installable APK
+```
+
+iOS needs an Apple Developer membership for TestFlight, or a Mac for a 7-day
+local build. Full instructions, including a no-Expo-account local build path and
+how to verify offline operation, are in [`docs/INSTALLING.md`](docs/INSTALLING.md).
 
 ## Architecture
 
