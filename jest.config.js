@@ -6,11 +6,12 @@
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  roots: ['<rootDir>/src/engine'],
+  roots: ['<rootDir>/src'],
   testMatch: ['**/*.test.ts'],
   collectCoverageFrom: [
     'src/engine/**/*.ts',
-    '!src/engine/**/*.test.ts',
+    'src/store/**/*.ts',
+    '!src/**/*.test.ts',
     '!src/engine/index.ts',
   ],
   transform: {
