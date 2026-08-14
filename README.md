@@ -31,6 +31,18 @@ npm test           # 289 unit tests
 npm run typecheck
 ```
 
+### A note on `npm audit`
+
+`npm install` reports high-severity advisories against `metro`, `@expo/cli` and
+friends. **Do not run `npm audit fix --force`.** Its proposed "fix" is to
+downgrade `expo` to SDK 53 and `react-native` to 0.72 — npm's resolver picks an
+older version satisfying the advisory range without understanding it is a
+four-major-version regression.
+
+All of these are in the build toolchain, which runs on a developer machine
+during bundling and is not shipped in the app. They clear when Expo patches them
+upstream; re-check after an SDK bump.
+
 ## Getting it on a phone, offline
 
 The app makes no network calls at all — the tables and reference index compile
