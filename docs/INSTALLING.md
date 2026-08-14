@@ -11,6 +11,23 @@ how to get it installed.
 
 ---
 
+## First-time setup
+
+The project is already configured for the `binkycalc` Expo organisation —
+`app.json` carries `"owner": "binkycalc"` and the slug `binkycalc`. Without that
+`owner` field, EAS would try to create the project under your personal account
+instead of the org.
+
+```bash
+npm install -g eas-cli
+eas login
+eas init                    # links to the binkycalc org, writes extra.eas.projectId
+```
+
+`eas init` adds a `projectId` to `app.json`. Commit that — it is not a secret,
+and every build needs it. It is deliberately not committed already because it is
+generated per-project by your account, not something that can be guessed.
+
 ## The catch with Expo Go
 
 `npx expo start` and scanning the QR code with Expo Go is the fastest way to look
@@ -67,41 +84,57 @@ any Android phone.
 
 ---
 
-## iPhone — harder, thanks to Apple
+## iPhone — TestFlight
 
-Apple does not allow sideloading, so there are three options and each has a cost.
-
-### TestFlight (best for real use)
-
-Needs an **Apple Developer Program membership**, currently about A$149/year.
+You have the Apple Developer Program, so this is the good path: installs like a
+normal app, runs fully offline, and updates without touching a cable.
 
 ```bash
+eas build --platform ios --profile production
+eas submit --platform ios --latest
+```
+
+The first `submit` prompts for your Apple ID and offers to create the App Store
+Connect app record for bundle ID `au.binkycalc.app`. Let it. EAS stores the
+credentials afterwards, so later submits are non-interactive.
+
+Then in App Store Connect, add yourself as an internal tester under TestFlight.
+The build appears within about 10 minutes of upload and installs through the
+TestFlight app.
+
+Two things are already configured so you do not hit them on every upload:
+
+- **`autoIncrement: true`** on the production profile, with
+  `appVersionSource: "remote"`. Apple rejects a build whose number it has seen
+  before; EAS now tracks and bumps it server-side, so you never edit `app.json`
+  to ship.
+- **`usesNonExemptEncryption: false`** in `app.json`, which becomes
+  `ITSAppUsesNonExemptEncryption` in the Info.plist. Without it App Store Connect
+  asks the export-compliance question on *every single upload* and holds the
+  build until you answer. The app does no networking and no encryption, so
+  `false` is the correct answer.
+
+Internal TestFlight builds expire after 90 days. Rebuild and resubmit to refresh.
+
+### Ad-hoc, if you want to skip TestFlight
+
+For a handful of known devices with no review step at all:
+
+```bash
+eas device:create                                  # register each device UDID
 eas build --platform ios --profile preview
-eas submit --platform ios
 ```
 
-Then invite yourself as a TestFlight tester. Installs like a normal app and runs
-fully offline. Builds expire after 90 days, so you re-upload quarterly.
+The `preview` profile uses internal distribution, which produces an install link
+that works only on registered devices. Faster than TestFlight for a quick check,
+but you must re-register and rebuild for each new device.
 
-### Free Apple ID with a Mac
+### App Store submission
 
-If you have a Mac, Xcode will install to your own device with a free Apple ID:
-
-```bash
-npx expo prebuild --platform ios
-npx expo run:ios --configuration Release --device
-```
-
-Free, but the provisioning profile **expires after 7 days** and the app stops
-launching until you rebuild. Fine for testing, painful for daily use.
-
-### Ad-hoc distribution
-
-Also needs the paid Developer Program. Register each device's UDID, then
-`eas build --platform ios --profile preview` produces an `.ipa` installable via
-a link. Useful for a handful of known devices without TestFlight review.
-
----
+When you eventually list it publicly, the `production` profile already builds
+what the store wants. Read `COPYRIGHT.md` before writing the listing — the app
+must not be described as a replacement for the Standards, and the design-aid
+disclaimer belongs in the store description as well as in the app.
 
 ## Which should I pick?
 
@@ -110,8 +143,8 @@ a link. Useful for a handful of known devices without TestFlight review.
 | Just want to look at it | `npx expo start` + Expo Go (not offline) |
 | Android phone, want it on site | `eas build -p android --profile preview` |
 | Android, no Expo account | `npx expo run:android --variant release` |
-| iPhone, ongoing use | Apple Developer Program + TestFlight |
-| iPhone, own a Mac, testing only | `npx expo run:ios --configuration Release --device` |
+| iPhone, ongoing use | `eas build -p ios --profile production` then `eas submit` |
+| iPhone, quick check on known devices | `eas device:create` then `-p ios --profile preview` |
 
 ---
 

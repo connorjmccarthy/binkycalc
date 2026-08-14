@@ -2,27 +2,32 @@
   "expo": {
     "name": "BinkyCalc",
     "slug": "binkycalc",
+    "owner": "binkycalc",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
+    "backgroundColor": "#0E1116",
+    "primaryColor": "#3B82F6",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "au.binkycalc.app"
+      "bundleIdentifier": "au.binkycalc.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "au.binkycalc.app",
       "adaptiveIcon": {
         "backgroundColor": "#0E1116",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false,
-      "package": "au.binkycalc.app"
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    },
-    "backgroundColor": "#0E1116"
+    }
   }
 }
